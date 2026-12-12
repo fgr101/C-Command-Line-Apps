@@ -222,7 +222,7 @@ void RecycleBin() {
 					
 					printf("\n");
 					printf("The recycle bin has been emptied. ");
-					printf("\n");
+					SaveData();
 					
 				} else {
 						
@@ -249,8 +249,6 @@ void RecycleBin() {
 
 }
 	
-	
-
 
 void ShowDate() {
 	
@@ -265,16 +263,16 @@ void ShowDate() {
 		
 		case 0:
 		
-			printf("%d/", t->tm_mon + 1);
-			printf("%d/", t->tm_mday);
-			printf("%d", t->tm_year + 1900);
+			printf(WHITE "%d/", t->tm_mon + 1);
+			printf(WHITE "%d/", t->tm_mday);
+			printf(WHITE "%d", t->tm_year + 1900);
 			break;
 
 		case 1:
 
-			printf("%d/", t->tm_mday);		
-			printf("%d/", t->tm_mon + 1);
-			printf("%d", t->tm_year + 1900);
+			printf(WHITE "%d/", t->tm_mday);		
+			printf(WHITE "%d/", t->tm_mon + 1);
+			printf(WHITE "%d", t->tm_year + 1900);
 			break;
 		
 	}
@@ -292,40 +290,52 @@ void ShowDate() {
 	
 void DeleteTask() {
 	
-	int LinesAdded = 1;
+	DeleteTaskIni:
 	
+	ClearScreen();
+	PrintLeftMenu();
+	ShowDate();
+	
+	locate(1, 12);	
+	printf(WHITE "Type 'OK', 'DONE' or \n'END' to finish and go \nback to the previous \nsection.");
+	
+	int LinesAdded = 1;	
 	printf(RESET_CURSOR);	
+	
+	Opcion = 0;
+	
 	locate (40, LinesAdded);
-			
+	
 	printf(BG_RED WHITE "DO THIS FIRST:");
 	printf(COLOR_RESET);
 	
-	LinesAdded = 3;
+	LinesAdded = LinesAdded + 2;
 	
 	for (int i = 0; i < MAX_STORAGE; i ++){
-
+		
 		if (strcmp(TaskNote[i], "") != 0) {
-				
-			locate (40, (LinesAdded));
+			
+			locate (40, LinesAdded);
 			
 			if (TaskStatus[i] == 2) {
 				
 				printf(WHITE "[%d] %s", i, TaskNote[i]);
 				LinesAdded ++;
-			
+				
 			}
-		
+			
 		}
 	
 	}
 	
 	LinesAdded = LinesAdded + 2;
+
 	locate (40, LinesAdded);
-	
 	printf(BG_BLUE WHITE "OTHER GENERAL TASKS:");
 	printf(COLOR_RESET);
 	
-	LinesAdded = LinesAdded + 2;	
+	LinesAdded = LinesAdded + 2;
+
 	
 	for (int i = 0; i < MAX_STORAGE; i ++){
 		
@@ -336,68 +346,80 @@ void DeleteTask() {
 			if (TaskStatus[i] == 0) {
 				
 				printf(WHITE "[%d] %s", i, TaskNote[i]);
-				LinesAdded ++;	
-			
-			}
-			
+				LinesAdded++;
+				
+				}	
+		
 		}
-	
-	}	
+		
+	}
 	
 	LinesAdded = LinesAdded + 2;
-	locate (40, LinesAdded);
 	
+	locate (40, LinesAdded);
 	printf(BG_CYAN WHITE "DONE AND FINISHED:");
 	printf(COLOR_RESET);
-	
+
 	LinesAdded = LinesAdded + 2;
 	
 	for (int i = 0; i < MAX_STORAGE; i ++){
 		
 		if (strcmp(TaskNote[i], "") != 0) {
-
+			
 			locate (40, LinesAdded);
 			
 			if (TaskStatus[i] == 1) {
 				
 				printf(WHITE "[%d] %s", i, TaskNote[i]);
 				LinesAdded++;
-			
-			}
+				
+				}	
 		
 		}
+		
+	}
+
+//==================================================================
+//==================================================================
+	
+	int result = ReadTaskOrExitCommand(40, LinesAdded);
+
+	if (result == -1) {
+	
+		return;
+	}
+
+	if (result == -2) {
+	
+		locate(40, 3 + LinesAdded);
+		printf("[X] Invalid task number or command!");
+		SleepOneSec();
+		goto DeleteTaskIni;
 	
 	}
 
-//====================================================================== [CORRIGIENDO]
+	Opcion = result;
+
+	if (strcmp(TaskNote[Opcion], "") != 0 && TaskStatus[Opcion] != 3) {
 	
-	locate (1, 11);
-	printf(GREEN "Write task number >> ");
-	
-	if (scanf("%d", &Opcion) != 1) {
-	
-		FlushBuffer();
-		Opcion = -1;
-	
-	}
-	
-	if (Opcion >= 0 && Opcion <= MAX_STORAGE - 1 && strcmp(TaskNote[Opcion], "") != 0 && TaskStatus[Opcion] != 3) {
-		
 		TaskStatus[Opcion] = 3;
-		printf("\nTask %d was sent to the RECYCLE BIN.", Opcion);
+		locate(40, 3 + LinesAdded);
+		printf("Task %d was sent to the RECYCLE BIN.", Opcion);
+		SleepOneSec();
 		SaveData();
-		
+	
 	} else {
-		
-		printf("\n[X] Invalid task number!");
-		WaitKey();
-		
+	
+		locate(40, 3 + LinesAdded);
+		printf("[X] Invalid task number!");
+		SleepOneSec();
+	
 	}
-		
+
+	goto DeleteTaskIni;
 	return;
 	
 }
-	
 	
 	
 void MainMenu() {
@@ -408,11 +430,13 @@ void MainMenu() {
 		
 		ClearScreen();
 		ShowDate();
-
+		
+		if (TaskNumber < 0) {TaskNumber = 0;}
+		
 		// Dibujamos una especie de interfaz
 		
 		locate(2, 1);
-		printf(COLOR_BOLD BG_GREEN WHITE "=== FG TaskList v0.2 ===" COLOR_RESET);
+		printf(COLOR_BOLD BG_GREEN WHITE "=== FG TaskList v0.3 ===" COLOR_RESET);
 	
 		//ClearScreen();
 
@@ -814,6 +838,10 @@ void MarkAsDone() {
 	
 	ClearScreen();
 	PrintLeftMenu();
+	ShowDate();
+	
+	locate(1, 13);	
+	printf(WHITE "Type 'OK', 'DONE' or \n'END' to finish and go \nback to the previous \nsection.");
 	
 	int LinesAdded = 0;	
 	printf(RESET_CURSOR);	
@@ -1085,20 +1113,21 @@ void SleepOneSec() {
 	
 #ifdef _WIN32
 
-    Sleep(1000); // 1000 ms = 1 segundo
+    Sleep(700); // 700 ms
 
 #else
 
-    fflush(stdout);
-    sleep(1);    // 1 segundo
+	fflush(stdout);
+	struct timespec ts = {0, 700000000L}; // 0 segundos, 700 ms en nanosegundos
+	nanosleep(&ts, NULL);
 
 #endif
 
 }
 
 int ReadTaskOrExitCommand(int col, int row) {
-    char entry[32];
-
+    
+    char entry[32];    
     locate(col, row);
     printf("Write task number >> ");
 
@@ -1128,6 +1157,9 @@ int ReadTaskOrExitCommand(int col, int row) {
 //TO DO
 //=====
 
+// - Que se puedan manejar funciones del programa a traves de comandos.
+// - Apartado de HELP en donde se presente la lista de comandos.
+// - Que se puedan volver a marcar tareas HECHAS como tareas NO REALIZADAS.
 // - Agregar apartado "About Task List".
 // - Que se pueda poner el programa en español.
 // - Agregar apartado en donde se puedan ver los valores de las variables 
@@ -1143,15 +1175,39 @@ int ReadTaskOrExitCommand(int col, int row) {
 
 //======================================================================
 
-
 // Version 0.3
 //============
 
+// * Menos errores al escribir: se valida mejor el número de tarea y el rango disponible, evitando que
+//   entradas inválidas rompan el flujo o guarden cambios por error.
+// * Guardado automático al vaciar la papelera: vaciar las tareas eliminadas ahora guarda el cambio
+//   de inmediato en el archivo de datos.
+
+// * Agregada función ReadTaskOrExitCommand(int col, int row) para centralizar la lectura de índices válidos
+//   y comandos de salida ("ok", "done", "end") con strcasecmp y strtol.
+// * Salida rápida y uniforme: ahora puedes escribir "ok", "done" o "end" (en mayúsculas o minúsculas)
+//   para volver atrás al marcar tareas como hechas o al borrarlas, con recordatorio visible en pantalla.
+
+// * Agregada función SleepOneSec() multiplataforma (Sleep() en Windows, fflush + sleep() en POSIX) para
+//   mostrar confirmaciones sin bloquear el flujo como WaitKey().
+// * Pausas más ágiles y fluidas: las confirmaciones ahora esperan 0.7 segundos en vez de pedir pulsar
+//   una tecla cada vez, manteniendo el mismo tiempo tanto en Windows como en Linux/macOS.
+
+// * Interfaz más prolija y segura: se muestra la fecha en más pantallas, se actualizó el título a v0.3
+//   y se evita que el contador de tareas baje de cero.
+
+// * Guardado y carga más confiables: se corrigió el desfase al leer y guardar notas para que las tareas
+//   no se corran o mezclen al abrir el programa.
+
+// * Actualizada MarkAsDone() para usar ReadTaskOrExitCommand() y SleepOneSec(), validando tareas activas
+//   (TaskStatus != 3) y evitando guardar cuando la entrada es inválida.
+// * Incluidas las cabeceras <stdlib.h> y <strings.h> para dar soporte explícito a strtol() y strcasecmp().
 // * Corregido bug en SaveData() y Load(): drenaje completo del salto de línea tras leer estados y 
 //   limpieza de '\r\n' con strcspn para evitar desfase de datos al cargar.
 // * Validación estricta de límites de arreglo (0 a MAX_STORAGE - 1) en DeleteTask() para evitar accesos fuera de rango.
 // * Verificación de tareas existentes y estado activo (TaskStatus != 3) antes de enviar a la papelera de reciclaje en 
 //   DeleteTask().
+
 // * Validación de entrada numérica en scanf() con limpieza de búfer mediante FlushBuffer() en DeleteTask().
 // * Guardado condicional en SaveData() ejecutado únicamente cuando la operación sobre la tarea es válida.
 
@@ -1174,7 +1230,6 @@ int ReadTaskOrExitCommand(int col, int row) {
 // - Hacer una papelera de reciclage en donde se puedan almacenar tareas borradas.[OK]
 // - Que se pueda vaciar la papelera de reciclage.[OK]
 // - Extender limite de almacenamiento de tareas. EXTENDIDO A 50 TAREAS [OK]
-
 
 // Version 0.1
 //============
