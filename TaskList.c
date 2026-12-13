@@ -202,7 +202,7 @@ void RecycleBin() {
 				printf("\n");
 				printf ("Are you sure you want to empty the recycle bin? \n");
 				printf("Write YES to confirm the action: ");
-				scanf("%4s", &UserInput0);
+				scanf("%4s", UserInput0);
 							
 				if (strcasecmp(UserInput0, "YES") == 0) {
 					
@@ -941,7 +941,7 @@ void DeleteFiles() {
 	printf("\n");
 	printf ("Are you sure you want to delete all DATA FILES? \n");
 	printf("Write YES to confirm the action: ");
-	scanf("%4s", &UserInput0);
+	scanf("%4s", UserInput0);
 				
 	if (strcasecmp(UserInput0, "YES") == 0) {
 		
@@ -985,7 +985,7 @@ void DeleteAllTasks() {
 	printf("\n");
 	printf ("Are you sure you want to delete all the information stored? \n");
 	printf("Write YES to confirm the action: ");
-	scanf("%4s", &UserInput0);
+	scanf("%4s", asdUserInput0);
 				
 	if (strcasecmp(UserInput0, "YES") == 0) {
 		
