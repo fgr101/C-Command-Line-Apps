@@ -77,7 +77,7 @@ FILE *fptr; // Declares the file pointer globally
 
 char TaskNote [MAX_STORAGE][MAX_CHARACTERS];
 
-//STATUS 1: DONE | STATUS 2: PRIORITY | STATUS 3: RECYCLE BIN
+//STATUS 0: GENERAL | STATUS 1: DONE | STATUS 2: PRIORITY | STATUS 3: RECYCLE BIN
 unsigned char TaskStatus[MAX_STORAGE]; 
 
 
@@ -185,7 +185,7 @@ void RecycleBin() {
 			
 					printf("\nTask %d was eliminated from RECYCLE BIN.", Opcion);
 					SaveData();
-					WaitKey();
+					SleepOneSec();
 					
 				} else { 
 					
@@ -194,8 +194,6 @@ void RecycleBin() {
 					WaitKey();
 				
 				}
-				
-				
 					
 				break;
 			
@@ -222,7 +220,9 @@ void RecycleBin() {
 					
 					printf("\n");
 					printf("The recycle bin has been emptied. ");
+					SleepOneSec();
 					SaveData();
+					return;
 					
 				} else {
 						
@@ -328,7 +328,7 @@ void DeleteTask() {
 	
 	}
 	
-	LinesAdded = LinesAdded + 2;
+	LinesAdded = LinesAdded + 1;
 
 	locate (40, LinesAdded);
 	printf(BG_BLUE WHITE "OTHER GENERAL TASKS:");
@@ -354,7 +354,7 @@ void DeleteTask() {
 		
 	}
 	
-	LinesAdded = LinesAdded + 2;
+	LinesAdded = LinesAdded + 1;
 	
 	locate (40, LinesAdded);
 	printf(BG_CYAN WHITE "DONE AND FINISHED:");
@@ -382,7 +382,7 @@ void DeleteTask() {
 //==================================================================
 //==================================================================
 	
-	int result = ReadTaskOrExitCommand(40, LinesAdded);
+	int result = ReadTaskOrExitCommand(40, 1 + LinesAdded);
 
 	if (result == -1) {
 	
@@ -391,7 +391,7 @@ void DeleteTask() {
 
 	if (result == -2) {
 	
-		locate(40, 3 + LinesAdded);
+		locate(40, 2 + LinesAdded);
 		printf("[X] Invalid task number or command!");
 		SleepOneSec();
 		goto DeleteTaskIni;
@@ -403,14 +403,14 @@ void DeleteTask() {
 	if (strcmp(TaskNote[Opcion], "") != 0 && TaskStatus[Opcion] != 3) {
 	
 		TaskStatus[Opcion] = 3;
-		locate(40, 3 + LinesAdded);
+		locate(40, 2 + LinesAdded);
 		printf("Task %d was sent to the RECYCLE BIN.", Opcion);
 		SleepOneSec();
 		SaveData();
 	
 	} else {
 	
-		locate(40, 3 + LinesAdded);
+		locate(40, 2 + LinesAdded);
 		printf("[X] Invalid task number!");
 		SleepOneSec();
 	
@@ -579,7 +579,7 @@ void PrintNotes() {
 	printf(BG_RED WHITE "DO THIS FIRST:");
 	printf(COLOR_RESET);
 	
-	LinesAdded = 3;
+	LinesAdded = LinesAdded + 2;
 	
 	for (int i = 0; i < MAX_STORAGE; i ++){
 
@@ -598,7 +598,7 @@ void PrintNotes() {
 	
 	}
 	
-	LinesAdded = LinesAdded + 2;
+	LinesAdded = LinesAdded + 1;
 	locate (40, LinesAdded);
 	
 	printf(BG_BLUE WHITE "OTHER GENERAL TASKS:");
@@ -623,7 +623,7 @@ void PrintNotes() {
 	
 	}	
 	
-	LinesAdded = LinesAdded + 2;
+	LinesAdded = LinesAdded + 1;
 	locate (40, LinesAdded);
 	
 	printf(BG_CYAN WHITE "DONE AND FINISHED:");
@@ -843,20 +843,23 @@ void MarkAsDone() {
 	locate(1, 13);	
 	printf(WHITE "Type 'OK', 'DONE' or \n'END' to finish and go \nback to the previous \nsection.");
 	
-	int LinesAdded = 0;	
+	int LinesAdded = 1;	
 	printf(RESET_CURSOR);	
 	
 	Opcion = 0;
 	
-	locate (40, 1);
+	locate (40, LinesAdded);
+	
 	printf(BG_RED WHITE "DO THIS FIRST:");
 	printf(COLOR_RESET);
+	
+	LinesAdded = LinesAdded + 2;
 	
 	for (int i = 0; i < MAX_STORAGE; i ++){
 		
 		if (strcmp(TaskNote[i], "") != 0) {
 			
-			locate (40, (3 + LinesAdded));
+			locate (40, LinesAdded);
 			
 			if (TaskStatus[i] == 2) {
 				
@@ -869,17 +872,20 @@ void MarkAsDone() {
 	
 	}
 	
-	LinesAdded = 0;
-	
-	locate (40, 10);
+	LinesAdded = LinesAdded + 1;
+
+	locate (40, LinesAdded);
 	printf(BG_BLUE WHITE "OTHER GENERAL TASKS:");
 	printf(COLOR_RESET);
+	
+	LinesAdded = LinesAdded + 2;
+
 	
 	for (int i = 0; i < MAX_STORAGE; i ++){
 		
 		if (strcmp(TaskNote[i], "") != 0) {
 			
-			locate (40, (12 + LinesAdded));
+			locate (40, LinesAdded);
 			
 			if (TaskStatus[i] == 0) {
 				
@@ -892,7 +898,7 @@ void MarkAsDone() {
 		
 	}
 		
-	int result = ReadTaskOrExitCommand(40, 15 + LinesAdded);
+	int result = ReadTaskOrExitCommand(40, 1 + LinesAdded);
 
 	if (result == -1) {
 	
@@ -901,7 +907,7 @@ void MarkAsDone() {
 
 	if (result == -2) {
 	
-		locate(40, 18 + LinesAdded);
+		locate(40, 2 + LinesAdded);
 		printf("[X] Invalid task number or command!");
 		WaitKey();
 		goto MarkAsDoneIni;
@@ -913,14 +919,14 @@ void MarkAsDone() {
 	if (strcmp(TaskNote[Opcion], "") != 0 && TaskStatus[Opcion] != 3) {
 	
 		TaskStatus[Opcion] = 1; // STATUS 1 means DONE.
-		locate(40, 18 + LinesAdded);
+		locate(40, 2 + LinesAdded);
 		printf("Task %d marked as finished.", Opcion);
 		SleepOneSec();
 		SaveData();
 	
 	} else {
 	
-		locate(40, 18 + LinesAdded);
+		locate(40, 2 + LinesAdded);
 		printf("[X] Invalid task number!");
 		WaitKey();
 	
@@ -1010,7 +1016,14 @@ void DeleteAllTasks() {
 
 void MarkAsPriority() {
 	
+	MarkAsPriorityIni:
+	
+	ClearScreen();
 	PrintLeftMenu();
+	ShowDate();
+	
+	locate(1, 13);	
+	printf(WHITE "Type 'OK', 'DONE' or \n'END' to finish and go \nback to the previous \nsection.");
 	
 	//==================================================================
 	
@@ -1039,23 +1052,50 @@ void MarkAsPriority() {
 			
 		}
 	
-	}	
+	}
 	
 	//==================================================================
-		
-	locate (40, (LinesAdded + 2));
-	printf("What task do you want to mark as A PRIORITY? >> ");
-	scanf("%d", &Opcion);
 	
-	if (Opcion <= MAX_STORAGE) {
-		
-		TaskStatus[Opcion] = 2; // STATUS 2 means PRIORITY.
-		printf("Task %d marked as important and a priority.", Opcion);
+	int result = ReadTaskOrExitCommand(40, 1 + LinesAdded);
+
+	if (result == -1) {
+	
+		return;
+	
+	}
+
+	if (result == -2) {
+	
+		locate(40, 2 + LinesAdded);
+		printf("[X] Invalid task number or command!");
 		SleepOneSec();
+		goto MarkAsPriorityIni;
+	
+	}
+
+	Opcion = result;
+
+	if (strcmp(TaskNote[Opcion], "") != 0 && TaskStatus[Opcion] == 0) {
+		
+		if (Opcion < MAX_STORAGE) {
+		
+			TaskStatus[Opcion] = 2; // STATUS 2 means PRIORITY.
+			locate(40, 2 + LinesAdded);
+			printf("Task %d marked as important and a priority.", Opcion);
+			SleepOneSec();
+			SaveData();
 		
 		}
 	
-	SaveData();
+	} else {
+	
+		locate(40, 2 + LinesAdded);
+		printf("[X] Invalid task number!");
+		SleepOneSec();
+	
+	}
+	
+	goto MarkAsPriorityIni;
 	return;
 	
 	}
@@ -1089,13 +1129,13 @@ void PrintLeftMenu() {
 
 	locate(1, 3);	
 	printf(BOLD GREEN "1. Add Task");
-	printf("\n2. Show Tasks");
+	printf("\n2. Delete Task");
 	printf("\n3. Mark as Done");
 	printf("\n4. Mark as a Priority");
 	printf("\n5. Delete all Tasks");
 	printf("\n6. Delete Files");
-	printf("\n7. Exit");
-	
+	printf("\n7. Recycle Bin");
+	printf("\n8. Exit");
 	
 	}
 
@@ -1103,8 +1143,8 @@ void PrintLeftMenu() {
 	
 void ShowVariables() {
 	
-	printf("TaskNumber: %d", TaskNumber);
-	
+	printf("\n\nMAX_STORAGE: %d", MAX_STORAGE);
+	printf("\nTaskNumber: %d", TaskNumber);
 	WaitKey();	
 	
 	}
@@ -1170,13 +1210,14 @@ int ReadTaskOrExitCommand(int col, int row) {
 // - Que se puedan editar las tareas.
 // - Sistema de TAGS para organizar las tareas.
 // - Todavía hay un BUG en la carga de los datos.
-// - Cuando hay muchas tareas no se ve el titulo de "Marked as DONE" (bug). Reparar.
 // - Que se puedan clasificar las tareas en nivel de prioridad 1, 2 y 3.
 
 //======================================================================
 
 // Version 0.3
 //============
+
+// * Cuando hay muchas tareas no se ve el titulo de "Marked as DONE" (bug). REPARADO.
 
 // * Menos errores al escribir: se valida mejor el número de tarea y el rango disponible, evitando que
 //   entradas inválidas rompan el flujo o guarden cambios por error.
