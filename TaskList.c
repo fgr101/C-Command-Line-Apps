@@ -1217,6 +1217,14 @@ int ReadTaskOrExitCommand(int col, int row) {
 // Version 0.3
 //============
 
+// * Mejora general en los espacios y en la presentación de lista de tareas.
+
+// * Refinada MarkAsPriority(): corregido límite de índice (< MAX_STORAGE), eliminado
+//   llamado duplicado a SaveData() y validado TaskStatus == 0 para marcar solo tareas generales.
+//   Actualizada MarkAsPriority() para usar ReadTaskOrExitCommand() y SleepOneSec(),
+//   con validación de límites (< MAX_STORAGE), estado general (TaskStatus == 0) y
+//   guardado único en SaveData().
+
 // * Cuando hay muchas tareas no se ve el titulo de "Marked as DONE" (bug). REPARADO.
 
 // * Menos errores al escribir: se valida mejor el número de tarea y el rango disponible, evitando que
