@@ -495,10 +495,10 @@ void MainMenu() {
 			
 			case 8:
 				
-				printf("Ending program...");
+				printf("Ending program...\n");
 				printf(COLOR_RESET);	
-				loop1 = 7;
 				ClearScreen();
+				loop1 = 7;
 				break;
 				
 			case 555:
