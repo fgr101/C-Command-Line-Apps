@@ -23,7 +23,6 @@ char input[16];
 //ARRAYS
 int MAP_DATA [MAX_X * MAX_Y];
 
-
 void CreateMap();
 void PrintMap();
 void TakeInput();
@@ -66,43 +65,51 @@ void TakeInput() {
     
     char cmd = input[0];
     
+    //===[W]===
+    
     if (cmd == 'W' || cmd == 'w') {
+			
+		int target_y = PLAYER_Y - 1;
 		
+		if (target_y < 0) {target_y = MAX_Y - 1;}
 		
-		
-		NEXT_TILE = (MAX_X * (PLAYER_Y - 1)) + (PLAYER_X);
-		
+		NEXT_TILE = (MAX_X * target_y) + (PLAYER_X);
+
 		if (MAP_DATA[NEXT_TILE] == 5) {
-			
-			printf("ROCK!");
-			
+		
+			printf("ROCK!\n");
+		
 		} else {
-			
-			PLAYER_Y--;
-			
+		
+			PLAYER_Y = target_y;
+		
 		}
-				
-		if (PLAYER_Y < 0) {PLAYER_Y = MAX_Y -1;}
 		
 	}
+
+	//===[S]===
     
     if (cmd == 'S' || cmd == 's') {
 		
-		NEXT_TILE = (MAX_X * (PLAYER_Y + 1)) + (PLAYER_X);
+		int target_y = PLAYER_Y + 1;
+		
+		if (target_y >= MAX_Y) {target_y = 0;}
+		
+		NEXT_TILE = (MAX_X * target_y) + (PLAYER_X);
 		
 		if (MAP_DATA[NEXT_TILE] == 5) {
-			
-			printf("ROCK!");
-			
+		
+			printf("ROCK!\n");
+		
 		} else {
-			
-			PLAYER_Y++;
-			
-		}
-			
-		if (PLAYER_Y >= MAX_Y) {PLAYER_Y = 0;}
+		
+			PLAYER_Y = target_y;
 		
 		}
+	
+	}
+	
+	//===[A]===
     
     if (cmd == 'A' || cmd == 'a') {
 		
