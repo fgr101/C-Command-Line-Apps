@@ -3,16 +3,22 @@
 #include <time.h>
 
 int RandomNumber(int value); // Función para encontrar valores aleatorios. 
-int MaxNumber = 3; //MAX NUMBER para ser usado con números aleatorios.
+int MaxNumber = 5; //MAX NUMBER para ser usado con números aleatorios.
 
-int PLAYER_X = 5;
-int PLAYER_Y = 2;
-int movement;
+int PLAYER_X = 1;
+int PLAYER_Y = 1;
+int running = 1; //El juego funciona o termina. 1 FUNCIONA. 0 TERMINA.
+int next_x;
+int next_y;
+int NEXT_TILE;
+
+//CHAR VARIABLES
+char input[16];
 
 //CONSTANTS
 
-#define MAX_X 20  //BASE 40
-#define MAX_Y 5 // BASE 10
+#define MAX_X 40  //BASE 40
+#define MAX_Y 10 // BASE 10
 
 //ARRAYS
 int MAP_DATA [MAX_X * MAX_Y];
@@ -20,16 +26,136 @@ int MAP_DATA [MAX_X * MAX_Y];
 
 void CreateMap();
 void PrintMap();
+void TakeInput();
+void ClearScreen();
+
 
 int main() {
 	
+	
 	srand((unsigned int)time(NULL)); // Inicializa la semilla aleatoria con la hora actual.
 	CreateMap();
-	PrintMap();
 	
-	printf("\nMove to >> ");
-	scanf("%d", &movement);
+	while (running) {
+		
+		ClearScreen();
+		PrintMap();
+		TakeInput();
+	
+	}
 
+	return 0;
+
+}
+
+void TakeInput() {
+	
+	printf("\nNEXT_TILE: %d", NEXT_TILE);
+	printf("\nMover (w/a/s/d) o q para salir >> ");
+
+    if (fgets(input, sizeof(input), stdin) == NULL) {
+		
+		running = 0;
+        return;
+
+    }
+    
+    //==================================================================
+    //TECLADO Y DIRECCIÓN
+    //==================================================================
+    
+    char cmd = input[0];
+    
+    if (cmd == 'W' || cmd == 'w') {
+		
+		
+		
+		NEXT_TILE = (MAX_X * (PLAYER_Y - 1)) + (PLAYER_X);
+		
+		if (MAP_DATA[NEXT_TILE] == 5) {
+			
+			printf("ROCK!");
+			
+		} else {
+			
+			PLAYER_Y--;
+			
+		}
+				
+		if (PLAYER_Y < 0) {PLAYER_Y = MAX_Y -1;}
+		
+	}
+    
+    if (cmd == 'S' || cmd == 's') {
+		
+		NEXT_TILE = (MAX_X * (PLAYER_Y + 1)) + (PLAYER_X);
+		
+		if (MAP_DATA[NEXT_TILE] == 5) {
+			
+			printf("ROCK!");
+			
+		} else {
+			
+			PLAYER_Y++;
+			
+		}
+			
+		if (PLAYER_Y >= MAX_Y) {PLAYER_Y = 0;}
+		
+		}
+    
+    if (cmd == 'A' || cmd == 'a') {
+		
+		if (PLAYER_X == 0) {PLAYER_X = MAX_X;}
+		
+		NEXT_TILE = (MAX_X * PLAYER_Y) + (PLAYER_X - 1);
+		
+		if (MAP_DATA[NEXT_TILE] == 5) {
+			
+			printf("ROCK!");
+			
+		} else {
+			
+			PLAYER_X--;
+			
+		} 
+
+		if (PLAYER_X < 0) {PLAYER_X = MAX_X -1;}
+
+	}
+	
+	// ===[D]===
+		
+	if (cmd == 'D' || cmd == 'd') {
+			
+		int target_x = PLAYER_X + 1;
+		
+		if (target_x >= MAX_X) {
+		
+				target_x = 0;
+		
+		}
+
+		NEXT_TILE = (MAX_X * PLAYER_Y) + target_x;
+		
+		if (MAP_DATA[NEXT_TILE] == 5) {
+		
+			printf("ROCK!\n");
+		
+		} else {
+		
+			PLAYER_X = target_x;
+		
+		}
+	
+	}
+    
+    if (cmd == 'Q' || cmd == 'q') {running = 0;}
+  
+ //=====================================================================
+    
+    return;
+	
 }
 
 void CreateMap() {
@@ -40,22 +166,12 @@ void CreateMap() {
 	for (int i1 = 0; i1 < MAX_Y; i1++ ) {
 		
 		for (int i2 = 0; i2 < MAX_X; i2++) {
-
-			//PLAYER | COLOCA AL PLAYER EN EL MAPA.			
-			if (PLAYER_X == i2 && PLAYER_Y == i1) { 
-				
-				TileMap = 1555;
-			
-			} else {
 				
 				TileMap = RandomNumber(MaxNumber);
+				MAP_DATA[TileID] = TileMap;
+				TileID++;
 			
-			}
-			
-			MAP_DATA[TileID] = TileMap;
-			TileID++;
-											
-		}
+		}					
 		
 	}
 	
@@ -98,6 +214,16 @@ void PrintMap() {
 					putchar('+');
 					break;
 				
+				case 4:
+				
+					putchar(' ');
+					break;
+					
+				case 5:
+				
+					putchar('0');
+					break;
+				
 				case 1555:
 					
 					putchar('P');
@@ -122,6 +248,26 @@ int RandomNumber(int MaxNumber) {
 	int num = (rand() % MaxNumber) +1;
 	return(int)num;
 	
+}
+
+//CLS Function
+
+void ClearScreen() {
+
+//printf(CLEAR_SCREEN RESET_CURSOR);
+
+#ifdef _WIN32
+    
+    //Windows
+	system("cls");
+
+#else
+    
+	//Unix-like systems
+	system("clear");
+
+#endif
+
 }
 
 //======================================================================
