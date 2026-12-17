@@ -3,16 +3,30 @@
 #include <time.h>
 
 int RandomNumber(int value); // Función para encontrar valores aleatorios. 
-int MaxNumber = 5; //MAX NUMBER para ser usado con números aleatorios.
+int MAX_NUMBER = 6; //MAX NUMBER para ser usado con números aleatorios.
 
-int PLAYER_X = 1;
-int PLAYER_Y = 1;
+int player_x = 1;
+int player_y = 1;
 int running = 1; //El juego funciona o termina. 1 FUNCIONA. 0 TERMINA.
 int next_x;
 int next_y;
-int NEXT_TILE;
+int next_tile;
+
+int target_x;
+int target_y;
+
+//PLAYER VARIABLES
+
+int PlayerHP = 100;
+int EnemyOnTarget;
+
+//Enemies Variables
+
+int enemy_x = 4;
+int enemy_y = 4;
 
 //CHAR VARIABLES
+
 char input[16];
 
 //CONSTANTS
@@ -27,7 +41,7 @@ void CreateMap();
 void PrintMap();
 void TakeInput();
 void ClearScreen();
-
+void TileCheck();
 
 int main() {
 	
@@ -49,7 +63,8 @@ int main() {
 
 void TakeInput() {
 	
-	printf("\nNEXT_TILE: %d", NEXT_TILE);
+	printf("\nPlayer HP: %d", PlayerHP);
+	//printf("\nnext_tile: %d", next_tile);
 	printf("\nMover (w/a/s/d) o q para salir >> ");
 
     if (fgets(input, sizeof(input), stdin) == NULL) {
@@ -69,19 +84,22 @@ void TakeInput() {
     
     if (cmd == 'W' || cmd == 'w') {
 			
-		int target_y = PLAYER_Y - 1;
+		target_y = player_y - 1;
 		
 		if (target_y < 0) {target_y = MAX_Y - 1;}
 		
-		NEXT_TILE = (MAX_X * target_y) + (PLAYER_X);
-
-		if (MAP_DATA[NEXT_TILE] == 5) {
+		next_tile = (MAX_X * target_y) + (player_x);
 		
-			printf("ROCK!\n");
+		//COLISSION WITH ENEMY
+		if (target_y == enemy_y && player_x == enemy_x) {EnemyOnTarget = 1;}  
+		
+		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
+		
+			TileCheck();
 		
 		} else {
 		
-			PLAYER_Y = target_y;
+			player_y = target_y;
 		
 		}
 		
@@ -91,19 +109,22 @@ void TakeInput() {
     
     if (cmd == 'S' || cmd == 's') {
 		
-		int target_y = PLAYER_Y + 1;
+		target_y = player_y + 1;
 		
 		if (target_y >= MAX_Y) {target_y = 0;}
 		
-		NEXT_TILE = (MAX_X * target_y) + (PLAYER_X);
+		next_tile = (MAX_X * target_y) + (player_x);
+
+		//COLISSION WITH ENEMY
+		if (target_y == enemy_y && player_x == enemy_x) {EnemyOnTarget = 1;}
 		
-		if (MAP_DATA[NEXT_TILE] == 5) {
+		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
 		
-			printf("ROCK!\n");
-		
+			TileCheck();		
+	
 		} else {
 		
-			PLAYER_Y = target_y;
+			player_y = target_y;
 		
 		}
 	
@@ -112,46 +133,54 @@ void TakeInput() {
 	//===[A]===
     
     if (cmd == 'A' || cmd == 'a') {
+
+		target_x = player_x - 1;
 		
-		if (PLAYER_X == 0) {PLAYER_X = MAX_X;}
+		if (target_x < 0) {
 		
-		NEXT_TILE = (MAX_X * PLAYER_Y) + (PLAYER_X - 1);
+			target_x = MAX_X - 1;
 		
-		if (MAP_DATA[NEXT_TILE] == 5) {
-			
-			printf("ROCK!");
-			
+		}
+
+		next_tile = (MAX_X * player_y) + target_x;
+		
+		//COLISSION WITH ENEMY
+		if (target_x == enemy_x && player_y == enemy_y) {EnemyOnTarget = 1;}
+		
+		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
+		
+			TileCheck();
+		
 		} else {
-			
-			PLAYER_X--;
-			
-		} 
-
-		if (PLAYER_X < 0) {PLAYER_X = MAX_X -1;}
-
+		
+			player_x = target_x;
+		
+		}
+	
 	}
 	
 	// ===[D]===
 		
 	if (cmd == 'D' || cmd == 'd') {
 			
-		int target_x = PLAYER_X + 1;
+		target_x = player_x + 1;
 		
 		if (target_x >= MAX_X) {
 		
-				target_x = 0;
+			target_x = 0;
 		
 		}
 
-		NEXT_TILE = (MAX_X * PLAYER_Y) + target_x;
+		next_tile = (MAX_X * player_y) + target_x;
+		if (target_x == enemy_x && player_y == enemy_y) {EnemyOnTarget = 1;}
 		
-		if (MAP_DATA[NEXT_TILE] == 5) {
+		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
 		
-			printf("ROCK!\n");
+			TileCheck();				
 		
 		} else {
 		
-			PLAYER_X = target_x;
+			player_x = target_x;
 		
 		}
 	
@@ -165,6 +194,21 @@ void TakeInput() {
 	
 }
 
+void TileCheck() {
+	
+	if (EnemyOnTarget != 1) {
+
+		if (MAP_DATA[next_tile] == 5) {printf("ROCK!\n");}
+		if (MAP_DATA[next_tile] == 6) {printf("WATER!\n");}
+	
+	}
+	
+	if (EnemyOnTarget == 1) {printf("ENEMY!\n"); EnemyOnTarget = 0;}
+	
+	return;	
+		
+}
+
 void CreateMap() {
 	
 	int TileMap;
@@ -174,7 +218,7 @@ void CreateMap() {
 		
 		for (int i2 = 0; i2 < MAX_X; i2++) {
 				
-				TileMap = RandomNumber(MaxNumber);
+				TileMap = RandomNumber(MAX_NUMBER);
 				MAP_DATA[TileID] = TileMap;
 				TileID++;
 			
@@ -188,20 +232,25 @@ void PrintMap() {
 
 	int TileMap;
 	int TileID = 0;
+	int EnemyHere = 0;
 	
 	for (int i1 = 0; i1 < MAX_Y; i1++ ) {
 		
 		for (int i2 = 0; i2 < MAX_X; i2++) {
 
 			//PLAYER | COLOCA AL PLAYER EN EL MAPA.			
-			if (PLAYER_X == i2 && PLAYER_Y == i1) { 
+			if (enemy_x == i2 && enemy_y == i1) {EnemyHere = 1;} 
+			
+			//PLAYER | COLOCA AL PLAYER EN EL MAPA.			
+			if (player_x == i2 && player_y == i1) { 
 				
 				TileMap = 1555;
 			
 			} else {
 				
 				TileMap = MAP_DATA[TileID];
-				
+				if (EnemyHere == 1) {TileMap = 1000; EnemyHere = 0;}
+					
 			}
 			
 			switch (TileMap) {
@@ -230,6 +279,16 @@ void PrintMap() {
 				
 					putchar('0');
 					break;
+					
+				case 6: //AGUA
+				
+					putchar('~');
+					break;
+				
+				case 1000:
+				
+					putchar('E');
+					break;
 				
 				case 1555:
 					
@@ -250,9 +309,9 @@ void PrintMap() {
 }
 
 
-int RandomNumber(int MaxNumber) {
+int RandomNumber(int MAX_NUMBER) {
 	
-	int num = (rand() % MaxNumber) +1;
+	int num = (rand() % MAX_NUMBER) +1;
 	return(int)num;
 	
 }
@@ -281,6 +340,20 @@ void ClearScreen() {
 
 // ## v0.1 - Prototipo base de mapa ASCII y renderizado.
 
+//- Incorporación de tiles de agua ('~', ID 6) con verificación de colisión
+//  y aviso ("WATER!") en las cuatro direcciones (W, A, S, D).
+
+//- Incorporación de una entidad enemiga ('E', ID 1000) posicionada en
+//  (enemy_x, enemy_y), renderizada con prioridad del jugador ('P', ID 1555)
+//  sobre el terreno base de MAP_DATA.
+
+//- Detección de destino hacia la casilla del enemigo mediante EnemyOnTarget,
+//  bloqueando el avance y reportando "ENEMY!" en TileCheck() sin pisar
+//  el terreno subyacente.
+
+//- Unificación de variables de destino (target_x, target_y) y corrección
+//  de asignación en movimiento hacia abajo (S) para consistencia direccional.
+
 //- Estructura inicial del proyecto en C (`TextRPG.c`) con grilla ASCII 
 //  configurable mediante constantes de preprocesador (`MAX_X`, `MAX_Y`).
 
@@ -293,5 +366,5 @@ void ClearScreen() {
 //- Separación entre generación (`CreateMap()`) y dibujado en consola (`PrintMap()`) 
 //  utilizando `putchar()` para cada celda y salto de línea.
 
-//- Posicionamiento del jugador (`P`) en coordenadas `(PLAYER_X, PLAYER_Y)` 
+//- Posicionamiento del jugador (`P`) en coordenadas `(player_x, player_y)` 
 //  durante el renderizado y lectura inicial de entrada con `scanf("%d", &movement)`.
