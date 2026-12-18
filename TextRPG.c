@@ -24,6 +24,8 @@ int EnemyOnTarget;
 
 int enemy_x = 4;
 int enemy_y = 4;
+int EnemyHP;
+int EnemyDamage;
 
 //CHAR VARIABLES
 
@@ -37,17 +39,46 @@ char input[16];
 //ARRAYS
 int MAP_DATA [MAX_X * MAX_Y];
 
+
+//Enemies ARRAYS =======================================================
+
+#define MAX_ENEMY_TYPES 3
+
+enum {
+
+    ENEMY_NAME = 0,   //SEGUIR TRABAJANDO CON ESTO!
+    ENEMY_HP,
+    ENEMY_ATK,
+    ENEMY_COLUMNS
+      
+};
+
+const int EnemyType[MAX_ENEMY_TYPES][ENEMY_COLUMNS] = {
+
+    { 0, 100,  5 },
+    { 1, 100, 10 },
+    { 2,  50,  8 }
+    
+};
+
+//======================================================================
+
+
 void CreateMap();
 void PrintMap();
 void TakeInput();
 void ClearScreen();
 void TileCheck();
+void EnemyEncounter();
+void DefineEnemy();
 
 int main() {
 	
 	
 	srand((unsigned int)time(NULL)); // Inicializa la semilla aleatoria con la hora actual.
+	
 	CreateMap();
+	DefineEnemy();
 	
 	while (running) {
 		
@@ -61,8 +92,26 @@ int main() {
 
 }
 
-void TakeInput() {
+void DefineEnemy() {
 	
+	EnemyDamage = EnemyType[0][ENEMY_ATK];
+	EnemyHP = EnemyType[0][ENEMY_HP];
+	
+}
+
+void EnemyEncounter() {
+		
+	PlayerHP = PlayerHP - EnemyDamage;
+	EnemyHP = EnemyHP - 20;
+	EnemyOnTarget = 0;
+	
+	return;
+		
+}
+
+void TakeInput() {
+
+	printf("\nEnemy HP: %d", EnemyHP);	
 	printf("\nPlayer HP: %d", PlayerHP);
 	//printf("\nnext_tile: %d", next_tile);
 	printf("\nMover (w/a/s/d) o q para salir >> ");
@@ -95,6 +144,8 @@ void TakeInput() {
 		
 		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
 		
+			if (EnemyOnTarget == 1) {EnemyEncounter();}
+			
 			TileCheck();
 		
 		} else {
@@ -120,6 +171,8 @@ void TakeInput() {
 		
 		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
 		
+			if (EnemyOnTarget == 1) {EnemyEncounter();}
+			
 			TileCheck();		
 	
 		} else {
@@ -148,7 +201,9 @@ void TakeInput() {
 		if (target_x == enemy_x && player_y == enemy_y) {EnemyOnTarget = 1;}
 		
 		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
-		
+			
+			if (EnemyOnTarget == 1) {EnemyEncounter();}			
+			
 			TileCheck();
 		
 		} else {
@@ -175,7 +230,9 @@ void TakeInput() {
 		if (target_x == enemy_x && player_y == enemy_y) {EnemyOnTarget = 1;}
 		
 		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
-		
+
+			if (EnemyOnTarget == 1) {EnemyEncounter();}		
+			
 			TileCheck();				
 		
 		} else {
@@ -308,7 +365,6 @@ void PrintMap() {
 	
 }
 
-
 int RandomNumber(int MAX_NUMBER) {
 	
 	int num = (rand() % MAX_NUMBER) +1;
@@ -317,7 +373,6 @@ int RandomNumber(int MAX_NUMBER) {
 }
 
 //CLS Function
-
 void ClearScreen() {
 
 //printf(CLEAR_SCREEN RESET_CURSOR);
