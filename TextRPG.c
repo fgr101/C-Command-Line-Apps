@@ -49,17 +49,32 @@ enum {
     ENEMY_NAME = 0,   //SEGUIR TRABAJANDO CON ESTO!
     ENEMY_HP,
     ENEMY_ATK,
+    ENEMY_X,
+    ENEMY_Y,
     ENEMY_COLUMNS
       
 };
 
 const int EnemyType[MAX_ENEMY_TYPES][ENEMY_COLUMNS] = {
 
-    { 0, 100,  5 },
-    { 1, 100, 10 },
-    { 2,  50,  8 }
+    { 0, 100,  5, 5, 7 },
+    { 1, 100, 10, 10, 10 },
+    { 2,  50,  8, 10, 10 }
     
 };
+
+// MESSAGES ============================================================
+
+enum {
+
+    MSG_NONE = 0,
+    MSG_ROCK,
+    MSG_WATER,
+    MSG_ENEMY
+
+};
+
+int MessageToShow = MSG_NONE;
 
 //======================================================================
 
@@ -71,6 +86,7 @@ void ClearScreen();
 void TileCheck();
 void EnemyEncounter();
 void DefineEnemy();
+void PrintMessages();
 
 int main() {
 	
@@ -80,16 +96,31 @@ int main() {
 	CreateMap();
 	DefineEnemy();
 	
+	enemy_x = EnemyType[0][ENEMY_X];
+	enemy_y = EnemyType[0][ENEMY_Y];
+	
 	while (running) {
 		
 		ClearScreen();
 		PrintMap();
+		PrintMessages();	
 		TakeInput();
 	
 	}
 
 	return 0;
 
+}
+
+void PrintMessages() {
+	
+	if (MessageToShow == MSG_ROCK) {printf("\nROCK!");}
+	if (MessageToShow == MSG_WATER) {printf("\nWATER!");}
+	if (MessageToShow == MSG_ENEMY) {printf("\nENEMY!");}
+	if (MessageToShow == MSG_NONE) {printf("\n");}
+	
+	MessageToShow = MSG_NONE;
+	
 }
 
 void DefineEnemy() {
@@ -103,14 +134,16 @@ void EnemyEncounter() {
 		
 	PlayerHP = PlayerHP - EnemyDamage;
 	EnemyHP = EnemyHP - 20;
-	EnemyOnTarget = 0;
+	
+	if (EnemyHP <= 0) {};
 	
 	return;
 		
 }
 
 void TakeInput() {
-
+	
+	if (EnemyType[0][ENEMY_NAME] == 0) {printf("\nEnemy: ORC");}
 	printf("\nEnemy HP: %d", EnemyHP);	
 	printf("\nPlayer HP: %d", PlayerHP);
 	//printf("\nnext_tile: %d", next_tile);
@@ -254,13 +287,13 @@ void TakeInput() {
 void TileCheck() {
 	
 	if (EnemyOnTarget != 1) {
-
-		if (MAP_DATA[next_tile] == 5) {printf("ROCK!\n");}
-		if (MAP_DATA[next_tile] == 6) {printf("WATER!\n");}
+		
+		if (MAP_DATA[next_tile] == 5) {MessageToShow = MSG_ROCK;}
+		if (MAP_DATA[next_tile] == 6) {MessageToShow = MSG_WATER;}
 	
 	}
 	
-	if (EnemyOnTarget == 1) {printf("ENEMY!\n"); EnemyOnTarget = 0;}
+	if (EnemyOnTarget == 1) {MessageToShow = MSG_ENEMY; EnemyOnTarget = 0;}	
 	
 	return;	
 		
@@ -295,7 +328,7 @@ void PrintMap() {
 		
 		for (int i2 = 0; i2 < MAX_X; i2++) {
 
-			//PLAYER | COLOCA AL PLAYER EN EL MAPA.			
+			//ENEMY | COLOCA AL ENEMY EN EL MAPA.			
 			if (enemy_x == i2 && enemy_y == i1) {EnemyHere = 1;} 
 			
 			//PLAYER | COLOCA AL PLAYER EN EL MAPA.			
@@ -343,8 +376,17 @@ void PrintMap() {
 					break;
 				
 				case 1000:
-				
-					putchar('E');
+					
+					if (EnemyType[0][ENEMY_NAME] == 0) {
+						
+						putchar('F');
+						
+					} else {
+						
+						putchar('E');
+						
+					}
+					
 					break;
 				
 				case 1555:
@@ -392,8 +434,26 @@ void ClearScreen() {
 }
 
 //======================================================================
+//                          ANOTACIONES
+//======================================================================
 
 // ## v0.1 - Prototipo base de mapa ASCII y renderizado.
+//------------------------------------------------------
+
+//- Inicialización del enemigo al arrancar en main() mediante DefineEnemy()
+//  y posicionamiento desde EnemyType[0] (5, 7), evitando el reseteo de HP
+//  durante el combate.
+
+//- Ampliación del arreglo 2D EnemyType con columnas ENEMY_X y ENEMY_Y
+//  indexadas por enum, manteniendo ENEMY_COLUMNS como centinela.
+
+//- Incorporación del enum de avisos (MSG_NONE, MSG_ROCK, MSG_WATER,
+//  MSG_ENEMY) y la variable MessageToShow, centralizando la salida en
+//  PrintMessages() para sobrevivir a ClearScreen().
+
+//- Limpieza de MessageToShow al final de PrintMessages() con salto de línea
+//  en MSG_NONE para conservar la altura del HUD, y eliminación de la
+//  variable redundante ShowEnemyMessage.
 
 //- Incorporación de tiles de agua ('~', ID 6) con verificación de colisión
 //  y aviso ("WATER!") en las cuatro direcciones (W, A, S, D).
@@ -403,23 +463,23 @@ void ClearScreen() {
 //  sobre el terreno base de MAP_DATA.
 
 //- Detección de destino hacia la casilla del enemigo mediante EnemyOnTarget,
-//  bloqueando el avance y reportando "ENEMY!" en TileCheck() sin pisar
-//  el terreno subyacente.
+//  bloqueando el avance y reportando "ENEMY!" sin pisar el terreno
+//  subyacente.
 
 //- Unificación de variables de destino (target_x, target_y) y corrección
 //  de asignación en movimiento hacia abajo (S) para consistencia direccional.
 
-//- Estructura inicial del proyecto en C (`TextRPG.c`) con grilla ASCII 
-//  configurable mediante constantes de preprocesador (`MAX_X`, `MAX_Y`).
+//- Estructura inicial del proyecto en C (TextRPG.c) con grilla ASCII
+//  configurable mediante constantes de preprocesador (MAX_X, MAX_Y).
 
-//- Generación aleatoria de tiles de terreno (`#`, `;`, `+`) usando `rand()` 
-//  inicializado con `srand((unsigned int)time(NULL))` al inicio de `main()`.
+//- Generación aleatoria de tiles de terreno ('#', ';', '+') usando rand()
+//  inicializado con srand((unsigned int)time(NULL)) al inicio de main().
 
-//- Almacenamiento persistente del mapa en un array unidimensional 
-//  `MAP_DATA[MAX_X * MAX_Y]` para evitar regenerar el terreno al redibujar.
+//- Almacenamiento persistente del mapa en un array unidimensional
+//  MAP_DATA[MAX_X * MAX_Y] para evitar regenerar el terreno al redibujar.
 
-//- Separación entre generación (`CreateMap()`) y dibujado en consola (`PrintMap()`) 
-//  utilizando `putchar()` para cada celda y salto de línea.
+//- Separación entre generación (CreateMap()) y dibujado en consola (PrintMap())
+//  utilizando putchar() para cada celda y salto de línea.
 
-//- Posicionamiento del jugador (`P`) en coordenadas `(player_x, player_y)` 
-//  durante el renderizado y lectura inicial de entrada con `scanf("%d", &movement)`.
+//- Posicionamiento del jugador ('P') en coordenadas (player_x, player_y)
+//  durante el renderizado y lectura inicial de entrada con scanf("%d", &movement).
