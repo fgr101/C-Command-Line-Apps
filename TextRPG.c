@@ -18,7 +18,6 @@ int target_y;
 //PLAYER VARIABLES
 
 int PlayerHP = 100;
-int EnemyOnTarget;
 
 //Enemies Variables
 
@@ -26,6 +25,9 @@ int enemy_x = 4;
 int enemy_y = 4;
 int EnemyHP;
 int EnemyDamage;
+
+int EnemyOnTarget;
+int EnemyOnTargetID = -1;
 
 //CHAR VARIABLES
 
@@ -43,6 +45,7 @@ int MAP_DATA [MAX_X * MAX_Y];
 //Enemies ARRAYS =======================================================
 
 #define MAX_ENEMY_TYPES 3
+int NUMBER_OF_ENEMIES = 3;
 
 enum {
 
@@ -55,11 +58,11 @@ enum {
       
 };
 
-const int EnemyType[MAX_ENEMY_TYPES][ENEMY_COLUMNS] = {
+int EnemyType[MAX_ENEMY_TYPES][ENEMY_COLUMNS] = {
 
-    { 0, 100,  5, 5, 7 },
-    { 1, 100, 10, 10, 10 },
-    { 2,  50,  8, 10, 10 }
+    { 0, 100, 5, 5, 7 },
+    { 1, 100, 7, 9, 8 },
+    { 2,  50, 3, 2, 7}
     
 };
 
@@ -70,6 +73,7 @@ enum {
     MSG_NONE = 0,
     MSG_ROCK,
     MSG_WATER,
+    MSG_KILLED,
     MSG_ENEMY
 
 };
@@ -87,12 +91,14 @@ void TileCheck();
 void EnemyEncounter();
 void DefineEnemy();
 void PrintMessages();
+void RandomizeEnemyPositions();
 
 int main() {
 	
 	
 	srand((unsigned int)time(NULL)); // Inicializa la semilla aleatoria con la hora actual.
 	
+	RandomizeEnemyPositions();
 	CreateMap();
 	DefineEnemy();
 	
@@ -112,11 +118,23 @@ int main() {
 
 }
 
+void RandomizeEnemyPositions() {
+	
+    for (int i = 0; i < NUMBER_OF_ENEMIES; i++) {
+    
+        EnemyType[i][ENEMY_X] = RandomNumber(MAX_X) - 1;
+        EnemyType[i][ENEMY_Y] = RandomNumber(MAX_Y) - 1;
+    
+    }
+}
+
+
 void PrintMessages() {
 	
 	if (MessageToShow == MSG_ROCK) {printf("\nROCK!");}
 	if (MessageToShow == MSG_WATER) {printf("\nWATER!");}
 	if (MessageToShow == MSG_ENEMY) {printf("\nENEMY!");}
+	if (MessageToShow == MSG_KILLED) {printf("\nENEMY KILLED!");}
 	if (MessageToShow == MSG_NONE) {printf("\n");}
 	
 	MessageToShow = MSG_NONE;
@@ -132,10 +150,20 @@ void DefineEnemy() {
 
 void EnemyEncounter() {
 		
-	PlayerHP = PlayerHP - EnemyDamage;
-	EnemyHP = EnemyHP - 20;
+	PlayerHP = PlayerHP - EnemyType[EnemyOnTargetID][ENEMY_ATK];
+	EnemyType[EnemyOnTargetID][ENEMY_HP] = EnemyType[EnemyOnTargetID][ENEMY_HP] - 20;
 	
-	if (EnemyHP <= 0) {};
+	if (EnemyType[EnemyOnTargetID][ENEMY_HP] <= 0) {
+		
+		EnemyType[EnemyOnTargetID][ENEMY_X] = RandomNumber(MAX_X) - 1;
+        EnemyType[EnemyOnTargetID][ENEMY_Y] = RandomNumber(MAX_Y) - 1;
+        
+        EnemyType[EnemyOnTargetID][ENEMY_HP] = 100;
+        EnemyOnTargetID = -1;
+        EnemyOnTarget = 0;
+        MessageToShow = MSG_KILLED;
+		
+	};
 	
 	return;
 		
@@ -143,8 +171,13 @@ void EnemyEncounter() {
 
 void TakeInput() {
 	
-	if (EnemyType[0][ENEMY_NAME] == 0) {printf("\nEnemy: ORC");}
-	printf("\nEnemy HP: %d", EnemyHP);	
+	if (EnemyOnTargetID != -1) {
+		
+		if (EnemyType[0][ENEMY_NAME] == 0) {printf("\nEnemy: ORC");}
+		printf("\nEnemy HP: %d", EnemyType[EnemyOnTargetID][ENEMY_HP]);
+		
+	}
+	
 	printf("\nPlayer HP: %d", PlayerHP);
 	//printf("\nnext_tile: %d", next_tile);
 	printf("\nMover (w/a/s/d) o q para salir >> ");
@@ -155,6 +188,8 @@ void TakeInput() {
         return;
 
     }
+    
+    EnemyOnTargetID = -1;
     
     //==================================================================
     //TECLADO Y DIRECCIÓN
@@ -172,8 +207,21 @@ void TakeInput() {
 		
 		next_tile = (MAX_X * target_y) + (player_x);
 		
-		//COLISSION WITH ENEMY
-		if (target_y == enemy_y && player_x == enemy_x) {EnemyOnTarget = 1;}  
+		//-------------------COLISSION WITH ENEMY ----------------------
+		
+		for (int i = 0; i < MAX_ENEMY_TYPES; i++) {
+							
+			if (target_y == EnemyType[i][ENEMY_Y] && player_x == EnemyType[i][ENEMY_X]) {
+				
+				EnemyOnTarget = 1; 
+				EnemyOnTargetID = i;
+				break;
+			
+			}
+		
+		}
+		
+		//--------------------------------------------------------------
 		
 		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
 		
@@ -199,8 +247,21 @@ void TakeInput() {
 		
 		next_tile = (MAX_X * target_y) + (player_x);
 
-		//COLISSION WITH ENEMY
-		if (target_y == enemy_y && player_x == enemy_x) {EnemyOnTarget = 1;}
+		//-------------------COLISSION WITH ENEMY ----------------------
+		
+		for (int i = 0; i < MAX_ENEMY_TYPES; i++) {
+							
+			if (target_y == EnemyType[i][ENEMY_Y] && player_x == EnemyType[i][ENEMY_X]) {
+				
+				EnemyOnTarget = 1; 
+				EnemyOnTargetID = i;
+				break;
+			
+			}
+		
+		}
+		
+		//--------------------------------------------------------------
 		
 		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
 		
@@ -230,8 +291,22 @@ void TakeInput() {
 
 		next_tile = (MAX_X * player_y) + target_x;
 		
-		//COLISSION WITH ENEMY
-		if (target_x == enemy_x && player_y == enemy_y) {EnemyOnTarget = 1;}
+		//-------------------COLISSION WITH ENEMY ----------------------
+		
+		for (int i = 0; i < MAX_ENEMY_TYPES; i++) {
+							
+			if (player_y == EnemyType[i][ENEMY_Y] && target_x == EnemyType[i][ENEMY_X]) {
+				
+				
+				EnemyOnTarget = 1; 
+				EnemyOnTargetID = i;
+				break;
+			
+			}
+		
+		}
+		
+		//--------------------------------------------------------------
 		
 		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
 			
@@ -260,7 +335,22 @@ void TakeInput() {
 		}
 
 		next_tile = (MAX_X * player_y) + target_x;
-		if (target_x == enemy_x && player_y == enemy_y) {EnemyOnTarget = 1;}
+
+		//-------------------COLISSION WITH ENEMY ----------------------
+		
+		for (int i = 0; i < MAX_ENEMY_TYPES; i++) {
+							
+			if (player_y == EnemyType[i][ENEMY_Y] && target_x == EnemyType[i][ENEMY_X]) {
+				
+				EnemyOnTarget = 1; 
+				EnemyOnTargetID = i;
+				break;
+			
+			}
+		
+		}
+		
+		//--------------------------------------------------------------
 		
 		if (MAP_DATA[next_tile] == 5 || MAP_DATA[next_tile] == 6 || EnemyOnTarget == 1) {
 
@@ -293,7 +383,7 @@ void TileCheck() {
 	
 	}
 	
-	if (EnemyOnTarget == 1) {MessageToShow = MSG_ENEMY; EnemyOnTarget = 0;}	
+	if (EnemyOnTarget == 1) {MessageToShow = MSG_ENEMY; EnemyOnTarget = 0;}
 	
 	return;	
 		
@@ -328,8 +418,12 @@ void PrintMap() {
 		
 		for (int i2 = 0; i2 < MAX_X; i2++) {
 
-			//ENEMY | COLOCA AL ENEMY EN EL MAPA.			
-			if (enemy_x == i2 && enemy_y == i1) {EnemyHere = 1;} 
+			//ENEMY | COLOCA A LOS ENEMIGOS EN EL MAPA.
+			for (int i3 = 0; i3 < MAX_ENEMY_TYPES; i3++) {
+				
+				if (EnemyType[i3][ENEMY_X] == i2 && EnemyType[i3][ENEMY_Y] == i1) {EnemyHere = 1;}
+				
+			}
 			
 			//PLAYER | COLOCA AL PLAYER EN EL MAPA.			
 			if (player_x == i2 && player_y == i1) { 
@@ -434,11 +528,29 @@ void ClearScreen() {
 }
 
 //======================================================================
-//                          ANOTACIONES
+//          DETALLES ESPECÍFICOS Y TECNICOS SOBRE EL DESARROLLO
 //======================================================================
 
 // ## v0.1 - Prototipo base de mapa ASCII y renderizado.
 //------------------------------------------------------
+
+//- Se agrega break en los bucles de colisión de TakeInput() y se resetea
+//  EnemyOnTargetID = -1 tras leer la entrada para evitar IDs colgados.
+
+//- Corrección de colisión en movimientos horizontales (A/D) comparando
+//  player_y con ENEMY_Y y target_x con ENEMY_X; límite i3 < MAX_ENEMY_TYPES
+//  en PrintMap().
+
+//- Combate por instancia en EnemyEncounter() usando EnemyOnTargetID, con
+//  respawn aleatorio, reseteo de estado/ID, limpieza de EnemyOnTarget y
+//  aviso MSG_KILLED ("ENEMY KILLED!") en PrintMessages().
+
+//- HUD de TakeInput() condicionado a EnemyOnTargetID != -1 para mostrar
+//  el HP del objetivo actual.
+
+//- Conversión de EnemyType a mutable (sin const), incorporación de
+//  NUMBER_OF_ENEMIES y RandomizeEnemyPositions() invocada al inicio de
+//  main(), más EnemyOnTargetID global.
 
 //- Inicialización del enemigo al arrancar en main() mediante DefineEnemy()
 //  y posicionamiento desde EnemyType[0] (5, 7), evitando el reseteo de HP
