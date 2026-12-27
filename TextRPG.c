@@ -107,6 +107,8 @@ int main() {
 	
 	while (running) {
 		
+		if (PlayerHP <= 0) {return 0;} //Si se le termina la vida el jugador muere.
+		
 		ClearScreen();
 		PrintMap();
 		PrintMessages();	
@@ -533,6 +535,8 @@ void ClearScreen() {
 
 // ## v0.1 - Prototipo base de mapa ASCII y renderizado.
 //------------------------------------------------------
+
+//- Condición de derrota en main() cortando la ejecución si PlayerHP <= 0.
 
 //- Se agrega break en los bucles de colisión de TakeInput() y se resetea
 //  EnemyOnTargetID = -1 tras leer la entrada para evitar IDs colgados.
