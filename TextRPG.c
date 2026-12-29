@@ -92,6 +92,7 @@ void EnemyEncounter();
 void DefineEnemy();
 void PrintMessages();
 void RandomizeEnemyPositions();
+void MovingEnemies();
 
 int main() {
 	
@@ -107,17 +108,59 @@ int main() {
 	
 	while (running) {
 		
-		if (PlayerHP <= 0) {return 0;} //Si se le termina la vida el jugador muere.
+		if (PlayerHP <= 0) {printf("\nGAME OVER"); return 0;} //Si se le termina la vida el jugador muere.
 		
 		ClearScreen();
 		PrintMap();
 		PrintMessages();	
 		TakeInput();
+		MovingEnemies();
 	
 	}
 
 	return 0;
 
+}
+
+//------------------ MOVING ENEMIES -------------------- !!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
+void MovingEnemies() {
+	
+	
+	for (int i3 = 0; i3 < MAX_ENEMY_TYPES; i3++) {
+										
+			int MoveTO = RandomNumber(4);
+					
+			switch (MoveTO) {
+						
+				case 1:
+						
+					EnemyType[i3][ENEMY_X] ++;
+					break;
+						
+				case 2:
+						
+					EnemyType[i3][ENEMY_Y] ++;
+					break;
+						
+				case 3:
+
+					EnemyType[i3][ENEMY_X] --;
+					break;
+							
+				case 4:
+						
+					EnemyType[i3][ENEMY_Y] --;
+					break;
+					
+			}
+			
+		if (EnemyType[i3][ENEMY_X] >= MAX_X) {EnemyType[i3][ENEMY_X] = 0;}
+		if (EnemyType[i3][ENEMY_X] < 0) {EnemyType[i3][ENEMY_X] = MAX_X -1;}
+		if (EnemyType[i3][ENEMY_Y] >= MAX_Y) {EnemyType[i3][ENEMY_Y] = 0;}
+		if (EnemyType[i3][ENEMY_Y] < 0) {EnemyType[i3][ENEMY_Y] = MAX_Y -1;}		
+				
+	}	
+	
 }
 
 void RandomizeEnemyPositions() {
@@ -423,7 +466,11 @@ void PrintMap() {
 			//ENEMY | COLOCA A LOS ENEMIGOS EN EL MAPA.
 			for (int i3 = 0; i3 < MAX_ENEMY_TYPES; i3++) {
 				
-				if (EnemyType[i3][ENEMY_X] == i2 && EnemyType[i3][ENEMY_Y] == i1) {EnemyHere = 1;}
+				if (EnemyType[i3][ENEMY_X] == i2 && EnemyType[i3][ENEMY_Y] == i1) {
+					
+					EnemyHere = 1;
+					
+				}
 				
 			}
 			
@@ -535,6 +582,10 @@ void ClearScreen() {
 
 // ## v0.1 - Prototipo base de mapa ASCII y renderizado.
 //------------------------------------------------------
+
+//- Movimiento autónomo de enemigos por turno en MovingEnemies() con
+//  desplazamiento aleatorio en 4 direcciones y wrap-around en los bordes
+//  del mapa.
 
 //- Condición de derrota en main() cortando la ejecución si PlayerHP <= 0.
 
