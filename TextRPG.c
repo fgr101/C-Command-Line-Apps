@@ -54,15 +54,16 @@ enum {
     ENEMY_ATK,
     ENEMY_X,
     ENEMY_Y,
+    UNDER_ATTACK,
     ENEMY_COLUMNS
       
 };
 
 int EnemyType[MAX_ENEMY_TYPES][ENEMY_COLUMNS] = {
 
-    { 0, 100, 5, 5, 7 },
-    { 1, 100, 7, 9, 8 },
-    { 2,  50, 3, 2, 7}
+    { 0, 100, 5, 5, 7, 0},
+    { 1, 100, 7, 9, 8, 0},
+    { 2,  50, 3, 2, 7, 0}
     
 };
 
@@ -115,6 +116,7 @@ int main() {
 		PrintMessages();	
 		TakeInput();
 		MovingEnemies();
+		
 	
 	}
 
@@ -125,42 +127,93 @@ int main() {
 //------------------ MOVING ENEMIES -------------------- !!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
 void MovingEnemies() {
 	
+	int NextEnemyY; 
+	int NextEnemyX;
+	int NextEnemyTile;
 	
 	for (int i3 = 0; i3 < MAX_ENEMY_TYPES; i3++) {
-										
-			int MoveTO = RandomNumber(4);
-					
-			switch (MoveTO) {
-						
-				case 1:
-						
-					EnemyType[i3][ENEMY_X] ++;
-					break;
-						
-				case 2:
-						
-					EnemyType[i3][ENEMY_Y] ++;
-					break;
-						
-				case 3:
-
-					EnemyType[i3][ENEMY_X] --;
-					break;
-							
-				case 4:
-						
-					EnemyType[i3][ENEMY_Y] --;
-					break;
-					
-			}
 			
-		if (EnemyType[i3][ENEMY_X] >= MAX_X) {EnemyType[i3][ENEMY_X] = 0;}
-		if (EnemyType[i3][ENEMY_X] < 0) {EnemyType[i3][ENEMY_X] = MAX_X -1;}
-		if (EnemyType[i3][ENEMY_Y] >= MAX_Y) {EnemyType[i3][ENEMY_Y] = 0;}
-		if (EnemyType[i3][ENEMY_Y] < 0) {EnemyType[i3][ENEMY_Y] = MAX_Y -1;}		
-				
-	}	
-	
+		if (EnemyType[i3][UNDER_ATTACK] != 1) {
+											
+				int MoveTO = RandomNumber(4);
+							
+				switch (MoveTO) {
+								
+					case 1:
+
+						NextEnemyY = EnemyType[i3][ENEMY_Y];
+						NextEnemyX = EnemyType[i3][ENEMY_X] + 1;		
+
+						if (NextEnemyX >= MAX_X) {NextEnemyX = 0;}
+						NextEnemyTile = (MAX_X * NextEnemyY) + (NextEnemyX);						
+						
+						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6) {
+
+							EnemyType[i3][ENEMY_X] = NextEnemyX;
+						
+						}
+												
+						break;
+
+					case 2:
+						
+						NextEnemyY = EnemyType[i3][ENEMY_Y] + 1;
+						NextEnemyX = EnemyType[i3][ENEMY_X];
+						
+						if (NextEnemyY >= MAX_Y) {NextEnemyY = 0;}								
+						NextEnemyTile = (MAX_X * NextEnemyY) + (NextEnemyX);		
+						
+						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6) {
+							
+							EnemyType[i3][ENEMY_Y] = NextEnemyY;
+							
+						}
+						
+						break;
+
+					case 3:
+
+						NextEnemyY = EnemyType[i3][ENEMY_Y];
+						NextEnemyX = EnemyType[i3][ENEMY_X] - 1;
+						
+						if (NextEnemyX < 0) {NextEnemyX = MAX_X -1;}							
+						NextEnemyTile = (MAX_X * NextEnemyY) + (NextEnemyX);
+						
+						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6) {
+
+							EnemyType[i3][ENEMY_X] = NextEnemyX;
+						
+						}
+						
+						break;
+									
+					case 4:
+						
+						NextEnemyY = EnemyType[i3][ENEMY_Y] - 1;
+						NextEnemyX = EnemyType[i3][ENEMY_X];
+						
+						if (NextEnemyY < 0) {NextEnemyY = MAX_Y -1;}					
+						NextEnemyTile = (MAX_X * NextEnemyY) + (NextEnemyX);
+
+						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6) {
+							
+							EnemyType[i3][ENEMY_Y] = NextEnemyY;
+
+						}
+								
+						break;
+							
+				}
+					
+			if (EnemyType[i3][ENEMY_X] >= MAX_X) {EnemyType[i3][ENEMY_X] = 0;}
+			if (EnemyType[i3][ENEMY_X] < 0) {EnemyType[i3][ENEMY_X] = MAX_X -1;}
+			if (EnemyType[i3][ENEMY_Y] >= MAX_Y) {EnemyType[i3][ENEMY_Y] = 0;}
+			if (EnemyType[i3][ENEMY_Y] < 0) {EnemyType[i3][ENEMY_Y] = MAX_Y -1;}		
+		
+		}
+					
+	}
+
 }
 
 void RandomizeEnemyPositions() {
@@ -203,12 +256,13 @@ void EnemyEncounter() {
 		EnemyType[EnemyOnTargetID][ENEMY_X] = RandomNumber(MAX_X) - 1;
         EnemyType[EnemyOnTargetID][ENEMY_Y] = RandomNumber(MAX_Y) - 1;
         
+        EnemyType[EnemyOnTargetID][UNDER_ATTACK] = 0;
         EnemyType[EnemyOnTargetID][ENEMY_HP] = 100;
         EnemyOnTargetID = -1;
         EnemyOnTarget = 0;
         MessageToShow = MSG_KILLED;
 		
-	};
+	}
 	
 	return;
 		
@@ -234,7 +288,16 @@ void TakeInput() {
 
     }
     
+    // Limpia el objetivo y el estado de combate del turno anterior antes de
+    // leer el comando; si hay colisión en W/A/S/D, se vuelve a marcar en 1.
+    
     EnemyOnTargetID = -1;
+
+    for (int i = 0; i < MAX_ENEMY_TYPES; i++) {
+		
+		EnemyType[i][UNDER_ATTACK] = 0;
+    
+    }
     
     //==================================================================
     //TECLADO Y DIRECCIÓN
@@ -258,6 +321,7 @@ void TakeInput() {
 							
 			if (target_y == EnemyType[i][ENEMY_Y] && player_x == EnemyType[i][ENEMY_X]) {
 				
+				EnemyType[i][UNDER_ATTACK] = 1; //// HERE !!!!!!!!!!!!!!!!!!!!!!
 				EnemyOnTarget = 1; 
 				EnemyOnTargetID = i;
 				break;
@@ -298,6 +362,7 @@ void TakeInput() {
 							
 			if (target_y == EnemyType[i][ENEMY_Y] && player_x == EnemyType[i][ENEMY_X]) {
 				
+				EnemyType[i][UNDER_ATTACK] = 1; //// HERE !!!!!!!!!!!!!!!!!!!!!!
 				EnemyOnTarget = 1; 
 				EnemyOnTargetID = i;
 				break;
@@ -342,7 +407,7 @@ void TakeInput() {
 							
 			if (player_y == EnemyType[i][ENEMY_Y] && target_x == EnemyType[i][ENEMY_X]) {
 				
-				
+				EnemyType[i][UNDER_ATTACK] = 1; //// HERE !!!!!!!!!!!!!!!!!!!!!!
 				EnemyOnTarget = 1; 
 				EnemyOnTargetID = i;
 				break;
@@ -387,6 +452,7 @@ void TakeInput() {
 							
 			if (player_y == EnemyType[i][ENEMY_Y] && target_x == EnemyType[i][ENEMY_X]) {
 				
+				EnemyType[i][UNDER_ATTACK] = 1; //// HERE !!!!!!!!!!!!!!!!!!!!!!
 				EnemyOnTarget = 1; 
 				EnemyOnTargetID = i;
 				break;
@@ -413,8 +479,8 @@ void TakeInput() {
     
     if (cmd == 'Q' || cmd == 'q') {running = 0;}
   
- //=====================================================================
-    
+ //=====================================================================    
+
     return;
 	
 }
@@ -580,8 +646,23 @@ void ClearScreen() {
 //          DETALLES ESPECÍFICOS Y TECNICOS SOBRE EL DESARROLLO
 //======================================================================
 
+// TO DO -----------------------------------------------
+
+// - Pendiente: bloquear colisión contra jugador y superposición entre
+//   enemigos, validar spawn/respawn contra terreno y ocupación, y usar
+//   EnemyOnTargetID en el HUD de TakeInput().[cite: 1]
+
 // ## v0.1 - Prototipo base de mapa ASCII y renderizado.
 //------------------------------------------------------
+
+// - Wrap-around previo a calcular NextEnemyTile en MovingEnemies() para
+//   evitar lecturas fuera de MAP_DATA y desalineación en bordes.
+
+// - Asignación directa desde NextEnemyX/NextEnemyY (sin ++/-- extra) y
+//   validación con && contra roca (5) y agua (6) en las 4 direcciones.
+
+//- Flag UNDER_ATTACK por instancia en EnemyType para congelar solo al
+//  enemigo en combate durante MovingEnemies(), limpiándose al morir.
 
 //- Movimiento autónomo de enemigos por turno en MovingEnemies() con
 //  desplazamiento aleatorio en 4 direcciones y wrap-around en los bordes
