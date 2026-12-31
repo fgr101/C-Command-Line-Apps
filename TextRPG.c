@@ -44,8 +44,8 @@ int MAP_DATA [MAX_X * MAX_Y];
 
 //Enemies ARRAYS =======================================================
 
-#define MAX_ENEMY_TYPES 3
-int NUMBER_OF_ENEMIES = 3;
+#define MAX_ENEMY_TYPES 5
+int NUMBER_OF_ENEMIES = 5;
 
 enum {
 
@@ -61,6 +61,8 @@ enum {
 
 int EnemyType[MAX_ENEMY_TYPES][ENEMY_COLUMNS] = {
 
+    { 0, 100, 5, 5, 7, 0},
+    { 0, 100, 5, 5, 7, 0},
     { 0, 100, 5, 5, 7, 0},
     { 1, 100, 7, 9, 8, 0},
     { 2,  50, 3, 2, 7, 0}
@@ -111,6 +113,9 @@ int main() {
 		
 		if (PlayerHP <= 0) {printf("\nGAME OVER"); return 0;} //Si se le termina la vida el jugador muere.
 		
+		if (EnemyOnTargetID == -1) {PlayerHP = PlayerHP + 1;}
+		if (PlayerHP > 100) {PlayerHP = 100;}
+		
 		ClearScreen();
 		PrintMap();
 		PrintMessages();	
@@ -130,6 +135,7 @@ void MovingEnemies() {
 	int NextEnemyY; 
 	int NextEnemyX;
 	int NextEnemyTile;
+	int CurrentPlayerTile = (MAX_X * player_y) + (player_x);
 	
 	for (int i3 = 0; i3 < MAX_ENEMY_TYPES; i3++) {
 			
@@ -147,7 +153,7 @@ void MovingEnemies() {
 						if (NextEnemyX >= MAX_X) {NextEnemyX = 0;}
 						NextEnemyTile = (MAX_X * NextEnemyY) + (NextEnemyX);						
 						
-						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6) {
+						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6 && NextEnemyTile != CurrentPlayerTile) {
 
 							EnemyType[i3][ENEMY_X] = NextEnemyX;
 						
@@ -163,7 +169,7 @@ void MovingEnemies() {
 						if (NextEnemyY >= MAX_Y) {NextEnemyY = 0;}								
 						NextEnemyTile = (MAX_X * NextEnemyY) + (NextEnemyX);		
 						
-						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6) {
+						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6 && NextEnemyTile != CurrentPlayerTile) {
 							
 							EnemyType[i3][ENEMY_Y] = NextEnemyY;
 							
@@ -179,7 +185,7 @@ void MovingEnemies() {
 						if (NextEnemyX < 0) {NextEnemyX = MAX_X -1;}							
 						NextEnemyTile = (MAX_X * NextEnemyY) + (NextEnemyX);
 						
-						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6) {
+						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6 && NextEnemyTile != CurrentPlayerTile) {
 
 							EnemyType[i3][ENEMY_X] = NextEnemyX;
 						
@@ -195,7 +201,7 @@ void MovingEnemies() {
 						if (NextEnemyY < 0) {NextEnemyY = MAX_Y -1;}					
 						NextEnemyTile = (MAX_X * NextEnemyY) + (NextEnemyX);
 
-						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6) {
+						if (MAP_DATA[NextEnemyTile] != 5 && MAP_DATA[NextEnemyTile] != 6 && NextEnemyTile != CurrentPlayerTile) {
 							
 							EnemyType[i3][ENEMY_Y] = NextEnemyY;
 
@@ -205,10 +211,10 @@ void MovingEnemies() {
 							
 				}
 					
-			if (EnemyType[i3][ENEMY_X] >= MAX_X) {EnemyType[i3][ENEMY_X] = 0;}
-			if (EnemyType[i3][ENEMY_X] < 0) {EnemyType[i3][ENEMY_X] = MAX_X -1;}
-			if (EnemyType[i3][ENEMY_Y] >= MAX_Y) {EnemyType[i3][ENEMY_Y] = 0;}
-			if (EnemyType[i3][ENEMY_Y] < 0) {EnemyType[i3][ENEMY_Y] = MAX_Y -1;}		
+			//if (EnemyType[i3][ENEMY_X] >= MAX_X) {EnemyType[i3][ENEMY_X] = 0;}
+			//if (EnemyType[i3][ENEMY_X] < 0) {EnemyType[i3][ENEMY_X] = MAX_X -1;}
+			//if (EnemyType[i3][ENEMY_Y] >= MAX_Y) {EnemyType[i3][ENEMY_Y] = 0;}
+			//if (EnemyType[i3][ENEMY_Y] < 0) {EnemyType[i3][ENEMY_Y] = MAX_Y -1;}		
 		
 		}
 					
@@ -648,12 +654,35 @@ void ClearScreen() {
 
 // TO DO -----------------------------------------------
 
+// - Variable de HAMBRE. Items de COMIDA. Que cada turno se descuente algo
+//   de la energia dada por los alimentos y que el jugador necesite recolectar
+//   comida y comer la misma.
+
+// - Items de POSIONES CURATIVAS.
+
+// - Variable de ORO y Item ORO que se pueda recolectar.
+
+// - Creación de inventario básico.
+
+// - MovingEnemies(): bloquear superposición entre enemigos (que no caigan
+//   en la misma casilla que otro enemigo).
+
+// - Revisar el orden de la regeneración respecto de TakeInput() si no 
+//   querés que cure en el primer golpe de combate.
+
 // - Pendiente: bloquear colisión contra jugador y superposición entre
 //   enemigos, validar spawn/respawn contra terreno y ocupación, y usar
-//   EnemyOnTargetID en el HUD de TakeInput().[cite: 1]
+//   EnemyOnTargetID en el HUD de TakeInput().
+
+// - [Futuro] Cámara centrada en el jugador (ventana VIEW_W x VIEW_H sobre
+//   un mapa grande MAP_W x MAP_H), separando coordenadas de mundo (wx, wy)
+//   de las de pantalla (sx, sy) en PrintMap(), con opción de clamp o wrap.
 
 // ## v0.1 - Prototipo base de mapa ASCII y renderizado.
 //------------------------------------------------------
+
+// - Regeneración pasiva de +1 HP por turno en main() cuando no hay objetivo
+//   activo (EnemyOnTargetID == -1), con tope en 100.
 
 // - Wrap-around previo a calcular NextEnemyTile en MovingEnemies() para
 //   evitar lecturas fuera de MAP_DATA y desalineación en bordes.
@@ -661,73 +690,73 @@ void ClearScreen() {
 // - Asignación directa desde NextEnemyX/NextEnemyY (sin ++/-- extra) y
 //   validación con && contra roca (5) y agua (6) en las 4 direcciones.
 
-//- Flag UNDER_ATTACK por instancia en EnemyType para congelar solo al
-//  enemigo en combate durante MovingEnemies(), limpiándose al morir.
+// - Flag UNDER_ATTACK por instancia en EnemyType para congelar solo al
+//   enemigo en combate durante MovingEnemies(), limpiándose al morir.
 
-//- Movimiento autónomo de enemigos por turno en MovingEnemies() con
-//  desplazamiento aleatorio en 4 direcciones y wrap-around en los bordes
-//  del mapa.
+// - Movimiento autónomo de enemigos por turno en MovingEnemies() con
+//   desplazamiento aleatorio en 4 direcciones y wrap-around en los bordes
+//   del mapa.
 
-//- Condición de derrota en main() cortando la ejecución si PlayerHP <= 0.
+// - Condición de derrota en main() cortando la ejecución si PlayerHP <= 0.
 
-//- Se agrega break en los bucles de colisión de TakeInput() y se resetea
-//  EnemyOnTargetID = -1 tras leer la entrada para evitar IDs colgados.
+// - Se agrega break en los bucles de colisión de TakeInput() y se resetea
+//   EnemyOnTargetID = -1 tras leer la entrada para evitar IDs colgados.
 
-//- Corrección de colisión en movimientos horizontales (A/D) comparando
-//  player_y con ENEMY_Y y target_x con ENEMY_X; límite i3 < MAX_ENEMY_TYPES
-//  en PrintMap().
+// - Corrección de colisión en movimientos horizontales (A/D) comparando
+//   player_y con ENEMY_Y y target_x con ENEMY_X; límite i3 < MAX_ENEMY_TYPES
+//   en PrintMap().
 
-//- Combate por instancia en EnemyEncounter() usando EnemyOnTargetID, con
-//  respawn aleatorio, reseteo de estado/ID, limpieza de EnemyOnTarget y
-//  aviso MSG_KILLED ("ENEMY KILLED!") en PrintMessages().
+// - Combate por instancia en EnemyEncounter() usando EnemyOnTargetID, con
+//   respawn aleatorio, reseteo de estado/ID, limpieza de EnemyOnTarget y
+//   aviso MSG_KILLED ("ENEMY KILLED!") en PrintMessages().
 
-//- HUD de TakeInput() condicionado a EnemyOnTargetID != -1 para mostrar
-//  el HP del objetivo actual.
+// - HUD de TakeInput() condicionado a EnemyOnTargetID != -1 para mostrar
+//   el HP del objetivo actual.
 
-//- Conversión de EnemyType a mutable (sin const), incorporación de
-//  NUMBER_OF_ENEMIES y RandomizeEnemyPositions() invocada al inicio de
-//  main(), más EnemyOnTargetID global.
+// - Conversión de EnemyType a mutable (sin const), incorporación de
+//   NUMBER_OF_ENEMIES y RandomizeEnemyPositions() invocada al inicio de
+//   main(), más EnemyOnTargetID global.
 
-//- Inicialización del enemigo al arrancar en main() mediante DefineEnemy()
-//  y posicionamiento desde EnemyType[0] (5, 7), evitando el reseteo de HP
-//  durante el combate.
+// - Inicialización del enemigo al arrancar en main() mediante DefineEnemy()
+//   y posicionamiento desde EnemyType[0] (5, 7), evitando el reseteo de HP
+//   durante el combate.
 
-//- Ampliación del arreglo 2D EnemyType con columnas ENEMY_X y ENEMY_Y
-//  indexadas por enum, manteniendo ENEMY_COLUMNS como centinela.
+// - Ampliación del arreglo 2D EnemyType con columnas ENEMY_X y ENEMY_Y
+//   indexadas por enum, manteniendo ENEMY_COLUMNS como centinela.
 
-//- Incorporación del enum de avisos (MSG_NONE, MSG_ROCK, MSG_WATER,
-//  MSG_ENEMY) y la variable MessageToShow, centralizando la salida en
-//  PrintMessages() para sobrevivir a ClearScreen().
+// - Incorporación del enum de avisos (MSG_NONE, MSG_ROCK, MSG_WATER,
+//   MSG_ENEMY) y la variable MessageToShow, centralizando la salida en
+//   PrintMessages() para sobrevivir a ClearScreen().
 
-//- Limpieza de MessageToShow al final de PrintMessages() con salto de línea
-//  en MSG_NONE para conservar la altura del HUD, y eliminación de la
-//  variable redundante ShowEnemyMessage.
+// - Limpieza de MessageToShow al final de PrintMessages() con salto de línea
+//   en MSG_NONE para conservar la altura del HUD, y eliminación de la
+//   variable redundante ShowEnemyMessage.
 
-//- Incorporación de tiles de agua ('~', ID 6) con verificación de colisión
-//  y aviso ("WATER!") en las cuatro direcciones (W, A, S, D).
+// - Incorporación de tiles de agua ('~', ID 6) con verificación de colisión
+//   y aviso ("WATER!") en las cuatro direcciones (W, A, S, D).
 
-//- Incorporación de una entidad enemiga ('E', ID 1000) posicionada en
-//  (enemy_x, enemy_y), renderizada con prioridad del jugador ('P', ID 1555)
-//  sobre el terreno base de MAP_DATA.
+// - Incorporación de una entidad enemiga ('E', ID 1000) posicionada en
+//   (enemy_x, enemy_y), renderizada con prioridad del jugador ('P', ID 1555)
+//   sobre el terreno base de MAP_DATA.
+ 
+// - Detección de destino hacia la casilla del enemigo mediante EnemyOnTarget,
+//   bloqueando el avance y reportando "ENEMY!" sin pisar el terreno
+//   subyacente.
 
-//- Detección de destino hacia la casilla del enemigo mediante EnemyOnTarget,
-//  bloqueando el avance y reportando "ENEMY!" sin pisar el terreno
-//  subyacente.
+// - Unificación de variables de destino (target_x, target_y) y corrección
+//   de asignación en movimiento hacia abajo (S) para consistencia direccional.
 
-//- Unificación de variables de destino (target_x, target_y) y corrección
-//  de asignación en movimiento hacia abajo (S) para consistencia direccional.
+// - Estructura inicial del proyecto en C (TextRPG.c) con grilla ASCII
+//   configurable mediante constantes de preprocesador (MAX_X, MAX_Y).
 
-//- Estructura inicial del proyecto en C (TextRPG.c) con grilla ASCII
-//  configurable mediante constantes de preprocesador (MAX_X, MAX_Y).
+// - Generación aleatoria de tiles de terreno ('#', ';', '+') usando rand()
+//   inicializado con srand((unsigned int)time(NULL)) al inicio de main().
 
-//- Generación aleatoria de tiles de terreno ('#', ';', '+') usando rand()
-//  inicializado con srand((unsigned int)time(NULL)) al inicio de main().
+// - Almacenamiento persistente del mapa en un array unidimensional
+//   MAP_DATA[MAX_X * MAX_Y] para evitar regenerar el terreno al redibujar.
 
-//- Almacenamiento persistente del mapa en un array unidimensional
-//  MAP_DATA[MAX_X * MAX_Y] para evitar regenerar el terreno al redibujar.
+// - Separación entre generación (CreateMap()) y dibujado en consola (PrintMap())
+//   utilizando putchar() para cada celda y salto de línea.
 
-//- Separación entre generación (CreateMap()) y dibujado en consola (PrintMap())
-//  utilizando putchar() para cada celda y salto de línea.
-
-//- Posicionamiento del jugador ('P') en coordenadas (player_x, player_y)
-//  durante el renderizado y lectura inicial de entrada con scanf("%d", &movement).
+// - Posicionamiento del jugador ('P') en coordenadas (player_x, player_y)
+//   durante el renderizado y lectura inicial de entrada con scanf("%d", &movement).
